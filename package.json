@@ -1,0 +1,25 @@
+{
+  "name": "billboard_app",
+  "version": "1.0.0",
+  "description": "Billboard_app_for_phoneUsers",
+  "keywords": [
+    "Billboard",
+    "JS",
+    "HTML"
+  ],
+  "homepage": "https://github.com/SmatamorosN04/billboard_app#readme",
+  "bugs": {
+    "url": "https://github.com/SmatamorosN04/billboard_app/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SmatamorosN04/billboard_app.git"
+  },
+  "license": "MIT",
+  "author": "Sergio Matamoros 'smatamorosn12@gmail.com'",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

@@ -1,0 +1,1 @@
+const API_MOVIE_KEY = '';
