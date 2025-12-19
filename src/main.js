@@ -9,50 +9,119 @@ const api = axios.create({
 });
 
 
-async function getTrendingMoviePreview(){
-    const { data } = await api('trending/movie/week');
+function createMovies(movies, container) {
+    container.innerHTML = '';
 
-    const movies = data.results;
     movies.forEach(movie => {
-                    const trendingPreviewMoviesContainer = document.querySelector('#trendingPreview .trendingPreview-movieList');
-
         const movieContainer = document.createElement('div');
         movieContainer.classList.add('movie-container');
+        movieContainer.addEventListener('click', () =>{
+        location.hash = '#movie='+ movie.id;
+        })
 
-        const movieiMG = document.createElement('img');
-        movieiMG.classList.add('movie-img');
-        movieiMG.setAttribute('alt',movie.title);
-        movieiMG.setAttribute('src','https://image.tmdb.org/t/p/w300/'+
-            movie.poster_path,
+        const movieImg = document.createElement('img');
+        movieImg.classList.add('movie-img');
+        movieImg.setAttribute('alt', movie.title);
+        movieImg.setAttribute(
+            'src',
+            'https://image.tmdb.org/t/p/w300' + movie.poster_path,
         );
-        movieContainer.appendChild(movieiMG);
-trendingPreviewMoviesContainer.appendChild(movieContainer);
+
+        movieContainer.appendChild(movieImg);
+        container.appendChild(movieContainer);
     });
-
 }
-async function getCategoriesMoviePreview(){
-    const { data } = await api('genre/movie/list');
 
-    const categories = data.genres;
+function createCategories(categories, container) {
+    container.innerHTML = "";
+
     categories.forEach(category => {
-     const PreviewCategoryContainer = document.querySelector('#categoriesPreview .categoriesPreview-list');
-
         const categoryContainer = document.createElement('div');
         categoryContainer.classList.add('category-container');
 
-        const categoryTitle= document.createElement('h3');
+        const categoryTitle = document.createElement('h3');
         categoryTitle.classList.add('category-title');
-        categoryTitle.setAttribute('id','id'+ category.id);
+        categoryTitle.setAttribute('id', 'id' + category.id);
+        categoryTitle.addEventListener('click', () => {
+            location.hash = `#category=${category.id}-${category.name}`;
+        });
         const categoryTitleText = document.createTextNode(category.name);
-
 
         categoryTitle.appendChild(categoryTitleText);
         categoryContainer.appendChild(categoryTitle);
-        PreviewCategoryContainer.appendChild(categoryContainer);
+        container.appendChild(categoryContainer);
     });
-
 }
 
+// Llamados a la API
 
-getCategoriesMoviePreview()
-getTrendingMoviePreview(); 
+async function getTrendingMoviePreview() {
+    const { data } = await api('trending/movie/day');
+    const movies = data.results;
+
+    createMovies(movies, trendingMoviesPreviewList);
+}
+
+async function getCategoriesMoviePreview() {
+    const { data } = await api('genre/movie/list');
+    const categories = data.genres;
+
+    createCategories(categories, categoriesPreviewList)  ;
+}
+
+async function getMoviesByCategories(id) {
+    const { data } = await api('discover/movie', {
+        params: {
+            with_genres: id,
+        },
+    });
+    const movies = data.results;
+
+    createMovies(movies, genericSection);
+}
+
+async function getMoviesBySearch(query) {
+    const { data } = await api('search/movie', {
+        params: {
+            query: query,
+        },
+    });
+    const movies = data.results;
+
+    createMovies(movies, genericSection);
+}
+
+async function getTrendingMovies() {
+    const { data } = await api('trending/movie/week');
+    const movies = data.results;
+
+    createMovies(movies, genericSection);
+}
+async function getMovieById(id){
+    const { data : movie } = await api('movie/' + id);
+
+    const movieIMGURL = 'https://image.tmdb.org/t/p/w300' + movie.poster_path;
+    console.log(movieIMGURL);
+    headerSection.style.background = `
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.35) 19.27%,
+      rgba(0, 0, 0, 0) 29.17%
+    ),
+    url(${movieIMGURL})
+  `;
+
+    movieDetailTitle.textContent = movie.title;
+    movieDetailDescription.textContent = movie.overview;
+    movieDetailScore.textContent = movie.vote_average;
+
+    createCategories(movie.genres, movieDetailCategoriesList );
+    GetRelatedMoviesId(id);
+}
+
+async function GetRelatedMoviesId(id){
+    const { data } = await api(`movie/${id}/recommendations`);
+    const relatedMovie = data.results;
+
+    createMovies(relatedMovie, relatedMoviesContainer);
+}
